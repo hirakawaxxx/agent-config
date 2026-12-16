@@ -1,0 +1,11 @@
+name: hooks-verify
+version: 0.2.0
+description: verify-on-stop hook for Claude Code only
+author: hirakawaxxx
+targets:
+  - claude
+includes: auto
+dependencies:
+  apm: []
+  mcp: []
+scripts: {}

@@ -1,8 +1,8 @@
 #!/bin/sh
-# .apm/hooks/scripts/guard.sh が止めるべき操作を止め、通常の操作を通すことを確認する。
+# plugins/hooks-notify-guard/.apm/hooks/scripts/guard.sh が止めるべき操作を止め、通常の操作を通すことを確認する。
 # 使い方: sh tests/guard-test.sh [guard.sh のパス]
 
-guard=${1:-.apm/hooks/scripts/guard.sh}
+guard=${1:-plugins/hooks-notify-guard/.apm/hooks/scripts/guard.sh}
 failed=0
 
 expect() {
