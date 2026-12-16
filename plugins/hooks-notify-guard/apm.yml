@@ -1,0 +1,13 @@
+name: hooks-notify-guard
+version: 0.2.0
+description: notify-on-stop and guard hooks for Claude Code, Codex, and Antigravity
+author: hirakawaxxx
+targets:
+  - claude
+  - codex
+  - antigravity
+includes: auto
+dependencies:
+  apm: []
+  mcp: []
+scripts: {}

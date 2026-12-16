@@ -1,8 +1,8 @@
 #!/bin/sh
-# .apm/hooks/scripts/verify-on-stop.sh の動作を、使い捨ての Git リポジトリで確認する。
+# plugins/hooks-verify/.apm/hooks/scripts/verify-on-stop.sh の動作を、使い捨ての Git リポジトリで確認する。
 # 使い方: sh tests/verify-on-stop-test.sh [verify-on-stop.sh のパス]
 
-hook=$(cd "$(dirname "${1:-.apm/hooks/scripts/verify-on-stop.sh}")" && pwd)/$(basename "${1:-verify-on-stop.sh}")
+hook=$(cd "$(dirname "${1:-plugins/hooks-verify/.apm/hooks/scripts/verify-on-stop.sh}")" && pwd)/$(basename "${1:-verify-on-stop.sh}")
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export TMPDIR="$work/tmp"

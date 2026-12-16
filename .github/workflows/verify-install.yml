@@ -27,20 +27,20 @@ jobs:
         run: sh tests/verify-on-stop-test.sh
 
       - name: Install APM
-        run: pip install apm-cli==0.35.0
+        run: pip install apm-cli==0.42.0
 
       - name: Install package into a scratch project
         working-directory: ${{ runner.temp }}
         run: |
           mkdir consumer && cd consumer
           git init -q
-          apm install -t claude,codex,cursor "${GITHUB_REPOSITORY}#${PACKAGE_REF}"
-          apm compile -t claude,codex,cursor
+          apm install -t claude,codex,cursor,antigravity "${GITHUB_REPOSITORY}#${PACKAGE_REF}"
+          apm compile -t claude,codex,cursor,antigravity
 
       - name: Check generated files
         working-directory: ${{ runner.temp }}/consumer
         run: |
-          for f in .claude/rules/japanese-response.md .cursor/rules/japanese-response.mdc AGENTS.md; do
+          for f in .claude/rules/japanese-response.md .cursor/rules/japanese-response.mdc .agents/rules/japanese-response.md AGENTS.md; do
             echo "=== $f"
             cat "$f"
             grep -q "日本語で返答する" "$f"
@@ -53,15 +53,18 @@ jobs:
           echo "all skills deployed"
           grep -q "notify-on-stop.sh" .claude/settings.json
           grep -q "notify-on-stop.sh" .codex/hooks.json
+          grep -q "notify-on-stop.sh" .agents/hooks.json
           test ! -e .cursor/hooks.json  # Cursor は .claude/settings.json のフックを読むため配らない
-          sh .claude/hooks/agent-config/scripts/notify-on-stop.sh .claude/hooks/agent-config/scripts/on-agent-complete.wav
-          echo "stop hook deployed"
+          sh .claude/hooks/hooks-notify-guard/scripts/notify-on-stop.sh .claude/hooks/hooks-notify-guard/scripts/on-agent-complete.wav
+          echo "stop hook deployed (Claude)"
           grep -q "guard.sh" .claude/settings.json
           grep -q "guard.sh" .codex/hooks.json
-          sh "$GITHUB_WORKSPACE/tests/guard-test.sh" .claude/hooks/agent-config/scripts/guard.sh
+          grep -q "guard.sh" .agents/hooks.json
+          sh "$GITHUB_WORKSPACE/tests/guard-test.sh" .claude/hooks/hooks-notify-guard/scripts/guard.sh
           echo "guard hook deployed"
           grep -q "verify-on-stop.sh" .claude/settings.json
-          # Codex での差し戻しは未確認のため配らない
+          # Codex / Antigravity での差し戻しは未確認のため配らない
           if grep -q "verify-on-stop.sh" .codex/hooks.json; then echo "verify-on-stop deployed to Codex"; exit 1; fi
-          sh "$GITHUB_WORKSPACE/tests/verify-on-stop-test.sh" .claude/hooks/agent-config/scripts/verify-on-stop.sh
-          echo "verify-on-stop hook deployed"
+          if grep -q "verify-on-stop.sh" .agents/hooks.json; then echo "verify-on-stop deployed to Antigravity"; exit 1; fi
+          sh "$GITHUB_WORKSPACE/tests/verify-on-stop-test.sh" .claude/hooks/hooks-verify/scripts/verify-on-stop.sh
+          echo "verify-on-stop hook deployed (Claude only)"
